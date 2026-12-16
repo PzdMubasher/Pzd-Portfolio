@@ -38,7 +38,7 @@ class LocalPortfolioRepository implements PortfolioRepository {
       engineeringPhilosophy: [
         'Offline-first resilience: field and enterprise apps should work seamlessly even with zero connectivity.',
         'Clean, modular architecture: maintainable MVVM & Clean Architecture layers built for long-term scale.',
-        'Security by design: hardware-backed signing, RBAC, and proactive security audit remediation.',
+        'Security by design: VAPT & OWASP MASVS vulnerability remediation, SSL pinning, root/tamper detection, hardware-backed signing, and RBAC.',
         'End-to-end ownership: from architectural blueprint and UI craft to Play Store & App Store delivery.',
       ],
       email: AppConstants.email,
@@ -66,6 +66,7 @@ class LocalPortfolioRepository implements PortfolioRepository {
         'Government Technology',
         'Offline-First GIS & Forestry',
         'Healthcare Platforms',
+        'VAPT & Mobile Security',
         'Hardware Security & PKCS#11',
       ],
     );
@@ -270,36 +271,38 @@ class LocalPortfolioRepository implements PortfolioRepository {
         slug: 'dsc-token',
         indexLabel: '04',
         title: 'DSC Token SDK',
-        shortSubtitle: 'Hardware-backed digital signing',
+        shortSubtitle: 'Hardware-backed digital signing (Android & iOS)',
         client: 'Enterprise & Government Digital Signing',
         statusBadge: 'Technical Case Study',
         category: ProjectCategory.security,
         summary:
-            'A specialized Android and iOS integration enabling hardware-backed Digital Signature Certificate (DSC) signing over USB Type-C and PKCS#11.',
+            'A generic Type-C USB DSC (Digital Signature Certificate) SDK enabling Android and iOS apps to perform hardware-backed PKCS#11 digital signing like desktop systems.',
         overview:
-            'DSC Token is a specialized mobile SDK and native integration enabling legally compliant, hardware-backed digital signatures directly from mobile devices using USB Type-C cryptographic tokens and PKCS#11 libraries.',
+            'Developed a reusable, generic Type-C USB DSC (Digital Signature Certificate) signing architecture for Android and iOS. The solution allows mobile applications to communicate directly with hardware cryptographic tokens over USB-C using PKCS#11 — keeping private keys locked inside the token while producing legally valid digital signatures.',
         problemStatement:
-            'Government officials and enterprise approvers traditionally relied on desktop computers to sign documents with USB hardware cryptographic tokens. Bringing PKCS#11 token signing to mobile required deep native hardware and security engineering.',
+            'Government officials and enterprise approvers traditionally depended on desktop machines to sign documents with USB DSC tokens. Bringing hardware-backed PKCS#11 token signing to Android and iOS required solving USB Host permissions, native .so/.xcframework integration, SHA-256 hash signing workflows, and Adobe-compatible PDF signing limitations on iOS.',
         contributions: [
-          'Engineered USB Type-C hardware token detection and communication layer.',
-          'Integrated native PKCS#11 cryptographic libraries for Android and iOS.',
-          'Implemented X.509 certificate discovery, inspection, and management.',
-          'Built secure PIN authentication and hardware-bound signing architecture.',
+          'Integrated Android USB Host API, runtime USB permission management, and vendor PKCS#11 Java wrapper (.jar) with JNI native libraries (.so).',
+          'Integrated iOS InnaITPKCS11.xcframework and native framework linking for Type-C token discovery, certificate enumeration, and hardware signing.',
+          'Architected a modular, platform-independent signing SDK interface abstracting token initialization, slot/session management, PIN login, and hash signing.',
+          'Designed end-to-end SHA-256 document hashing and Adobe-compatible PDF signature embedding strategy across Android (iText/PDFBox) and iOS (Apryse/PSPDFKit/Foxit & backend iText/pyHanko).',
         ],
         technicalHighlights: [
-          'Direct hardware-backed private key operations — private keys never leave the USB token.',
-          'Platform-channel bridge exposing low-level PKCS#11 C/native calls cleanly to mobile apps.',
-          'Robust USB-C attach/detach lifecycle handling and PIN retry lockout protection.',
-          'Reusable signing SDK architecture tailored for enterprise and e-governance workflows.',
+          'Private keys never leave the USB DSC hardware token — the SDK signs only the 32-byte SHA-256 cryptographic hash, not the raw PDF/Word file.',
+          'Full PKCS#11 lifecycle: token initialization, slot enumeration, session management, X.509 certificate retrieval, PIN authentication, and clean logout/disconnect.',
+          'Evaluated Apple PDFKit limitations (no native Adobe-compatible digital signature creation APIs) and architected external/commercial PDF signing options for iOS.',
+          'Resolved low-level hardware & firmware edge cases via native library debugging, Logcat analysis, and USB CCID communication tracing.',
         ],
-        cardTags: ['PKCS#11', 'USB-C', 'Security'],
+        cardTags: ['PKCS#11', 'USB-C', 'Android & iOS'],
         fullTechStack: [
           'PKCS#11',
-          'USB Type-C',
-          'Android (Kotlin/Java)',
-          'iOS Native Bridge',
-          'Flutter Platform Channels',
-          'X.509 Certificates',
+          'USB Type-C (CCID)',
+          'Android USB Host API',
+          'JNI / .so / .jar',
+          'InnaITPKCS11.xcframework',
+          'X.509 & PKI',
+          'SHA-256',
+          'iText / PDFBox / pyHanko',
         ],
         mockupType: ProjectMockupType.dscToken,
         isFeatured: false,
@@ -307,20 +310,111 @@ class LocalPortfolioRepository implements PortfolioRepository {
         supportsIos: true,
         architectureFlow: [
           ArchitectureStep(
-            title: 'USB-C Token Attach',
-            subtitle: 'Hardware enumeration & OS USB permission handshake',
+            title: 'Document & SHA-256',
+            subtitle: 'App reads PDF/XML and generates a 32-byte SHA-256 hash',
           ),
           ArchitectureStep(
-            title: 'PKCS#11 Bridge',
-            subtitle: 'Native cryptographic session & slot initialization',
+            title: 'USB-C & PKCS#11',
+            subtitle: 'Init PKCS#11 (.so / .xcframework), open session & read X.509 cert',
           ),
           ArchitectureStep(
-            title: 'PIN & Cert Selection',
-            subtitle: 'Secure user PIN verification & X.509 certificate binding',
+            title: 'PIN & Hardware Sign',
+            subtitle: 'Authenticate user PIN and sign hash inside hardware token',
           ),
           ArchitectureStep(
-            title: 'Hardware Signing',
-            subtitle: 'Document hash signed inside token, returning valid signature',
+            title: 'Embed Signature',
+            subtitle: 'Embed signature into Adobe-compatible PDF (iText / PDFBox / backend)',
+          ),
+        ],
+        deepDiveSections: [
+          CaseStudyDeepDiveSection(
+            title: 'What is a DSC Token & How Signing Actually Works',
+            badge: 'CORE CRYPTOGRAPHY',
+            body:
+                'A DSC (Digital Signature Certificate) Token is a secure USB hardware device storing a Private Key, Public Key, and X.509 Certificate. The private key never leaves the token. A common misconception is that the token signs PDF or Word documents directly — it does not. The token only performs cryptographic signing on a 32-byte hash, while the application handles hashing and signature embedding.',
+            diagramBlock:
+                'PDF / XML Document\n'
+                '        │\n'
+                '   Generate SHA-256\n'
+                '        │\n'
+                '   32-byte Hash\n'
+                '        │\n'
+                '   USB-C DSC Token (PKCS#11 Private Key)\n'
+                '        │\n'
+                '   Digital Signature  ──▶  Embed into Document',
+            bullets: [
+              'Application reads the document and computes its SHA-256 digest.',
+              'Sends only the 32-byte hash to the hardware token over PKCS#11.',
+              'Receives the hardware-signed digital signature bytes.',
+              'Embeds the signature back into the target document (PDF/XML/etc.).',
+            ],
+          ),
+          CaseStudyDeepDiveSection(
+            title: 'Android Integration (USB Host API · JNI · PKCS#11)',
+            badge: 'ANDROID PLATFORM',
+            body:
+                'Built using vendor-supplied PKCS#11 Java Wrapper (.jar) and native shared libraries (.so) integrated with Android USB Host APIs and explicit runtime USB permission handling.',
+            bullets: [
+              '01. Detect connected USB Type-C DSC token via Android USB Host API.',
+              '02. Request and handle explicit Android USB device permission.',
+              '03. Load native PKCS#11 libraries (.so) via JNI and initialize the PKCS#11 module.',
+              '04. Query slot list, open cryptographic session, and enumerate X.509 certificates.',
+              '05. Authenticate user with hardware PIN, sign the 32-byte SHA-256 hash, then logout & disconnect cleanly.',
+            ],
+          ),
+          CaseStudyDeepDiveSection(
+            title: 'iOS Integration (InnaITPKCS11.xcframework)',
+            badge: 'IOS PLATFORM',
+            body:
+                'Integrated using vendor-provided InnaITPKCS11.xcframework linked into Xcode. Unlike Android, iOS does not require the same explicit USB permission dialog workflow.',
+            bullets: [
+              '01. Connect Type-C USB DSC token to the iOS device.',
+              '02. Initialize InnaITPKCS11.xcframework native cryptographic module.',
+              '03. Enumerate and read stored X.509 certificates from the token.',
+              '04. Authenticate via PIN, execute hardware hash signing, and disconnect session.',
+            ],
+          ),
+          CaseStudyDeepDiveSection(
+            title: 'Role of PKCS#11 & Adobe-Compatible PDF Signing',
+            badge: 'PDF & PKCS#11 ARCHITECTURE',
+            body:
+                'PKCS#11 is the industry-standard API for communicating with cryptographic devices (DSC Tokens, Smart Cards, HSMs) for certificate retrieval, authentication, and private key operations. Producing an Adobe-compatible digitally signed PDF requires an additional PDF signing library alongside the token SDK.',
+            bullets: [
+              'Android PDF Signing: Supported directly on-device via iText or Apache PDFBox.',
+              'iOS PDFKit Limitation: Apple\'s native PDFKit does not provide APIs to create Adobe-compatible digital signatures.',
+              'iOS Architecture Options: Commercial PDF SDKs (Apryse, PSPDFKit, Foxit) or external backend-based PDF signing using iText or pyHanko.',
+            ],
+          ),
+          CaseStudyDeepDiveSection(
+            title: 'Engineering Challenges Solved',
+            badge: 'REAL-WORLD DEBUGGING',
+            bullets: [
+              'Android USB permission lifecycle and device attach/detach state recovery.',
+              'Token firmware compatibility differences across hardware vendors.',
+              'Native library (.so / .xcframework) loading, linking, and JNI integration.',
+              'PKCS#11 token initialization and reliable X.509 certificate detection.',
+              'Designing an Adobe-compatible PDF signing architecture around iOS PDFKit limitations.',
+            ],
+          ),
+          CaseStudyDeepDiveSection(
+            title: 'Skills & Domain Mastery Gained',
+            badge: 'BEYOND MOBILE DEV',
+            body:
+                'This project expanded my engineering scope far beyond standard Android/iOS UI work into mobile security, applied cryptography, USB hardware protocols, and cross-platform SDK architecture.',
+            tags: [
+              'Android USB Host API',
+              'USB-C & Smart Card (CCID)',
+              'PKI & X.509 Certificates',
+              'SHA-256 Hashing',
+              'PKCS#11 Session & Slot API',
+              'JNI & .so Native Libraries',
+              'iOS XCFramework Linking',
+              'Reusable SDK Design (Provider Pattern)',
+              'Adobe-Compatible PDF Signing',
+              'iText / PDFBox / Apryse / pyHanko',
+              'Native & Logcat Debugging',
+              'Token Firmware Troubleshooting',
+            ],
           ),
         ],
       ),
@@ -421,9 +515,19 @@ class LocalPortfolioRepository implements PortfolioRepository {
       ),
       SkillCategoryModel(
         title: 'Specialized Engineering',
-        subtitle: 'Domain-critical GIS & hardware security',
+        subtitle: 'Domain-critical GIS, VAPT & hardware security',
         icon: Icons.security_outlined,
-        skills: ['Offline-first', 'GIS', 'GeoServer', 'WMS/WFS', 'PKCS#11', 'USB-C'],
+        skills: [
+          'Offline-first',
+          'GIS',
+          'GeoServer',
+          'WMS/WFS',
+          'VAPT Remediation',
+          'OWASP MASVS',
+          'SSL Pinning',
+          'PKCS#11',
+          'USB-C',
+        ],
       ),
       SkillCategoryModel(
         title: 'Tools & Delivery',
@@ -449,7 +553,7 @@ class LocalPortfolioRepository implements PortfolioRepository {
           'End-to-end mobile application development from architecture to production release.',
           'Modular application architecture design using MVVM, Clean Architecture, Provider, BLoC, and Riverpod.',
           'Production deployment and release lifecycle management for Google Play Store and Apple App Store.',
-          'Security audit remediation, RBAC implementation, and secure API integration.',
+          'Security audit & VAPT vulnerability remediation (OWASP MASVS, SSL pinning, root/jailbreak detection, code obfuscation, and secure storage).',
           'Reusable Flutter component library and dynamic GIS survey engine development.',
           'Cross-functional team collaboration, technical mentorship, and code reviews.',
         ],

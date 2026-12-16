@@ -30,6 +30,25 @@ class ArchitectureStep {
   final String subtitle;
 }
 
+/// Optional rich technical deep-dive section for in-depth engineering case studies.
+class CaseStudyDeepDiveSection {
+  const CaseStudyDeepDiveSection({
+    required this.title,
+    this.badge,
+    this.body,
+    this.bullets = const [],
+    this.diagramBlock,
+    this.tags = const [],
+  });
+
+  final String title;
+  final String? badge;
+  final String? body;
+  final List<String> bullets;
+  final String? diagramBlock;
+  final List<String> tags;
+}
+
 /// Domain model representing a portfolio project and its full case study.
 class ProjectModel {
   const ProjectModel({
@@ -55,6 +74,7 @@ class ProjectModel {
     this.androidStoreUrl,
     this.iosStoreUrl,
     this.architectureFlow = const [],
+    this.deepDiveSections = const [],
   });
 
   final String id;
@@ -79,6 +99,7 @@ class ProjectModel {
   final String? androidStoreUrl;
   final String? iosStoreUrl;
   final List<ArchitectureStep> architectureFlow;
+  final List<CaseStudyDeepDiveSection> deepDiveSections;
 
   bool get hasStoreLinks => androidStoreUrl != null || iosStoreUrl != null;
 }

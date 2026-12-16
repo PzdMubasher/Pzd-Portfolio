@@ -257,6 +257,17 @@ class ProjectDetailView extends StatelessWidget {
                   ),
                 ],
 
+                // Optional Deep-Dive Technical Sections (e.g. DSC Token Case Study)
+                if (project.deepDiveSections.isNotEmpty) ...[
+                  for (var i = 0; i < project.deepDiveSections.length; i++) ...[
+                    const SizedBox(height: 24),
+                    _DeepDiveSectionCard(
+                      number: (i + 5).toString().padLeft(2, '0'),
+                      section: project.deepDiveSections[i],
+                    ),
+                  ],
+                ],
+
                 // Next Project Navigation
                 if (nextProject != null) ...[
                   const SizedBox(height: 36),
@@ -525,6 +536,82 @@ class _ArchitectureNode extends StatelessWidget {
                   height: 1.4,
                 ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DeepDiveSectionCard extends StatelessWidget {
+  const _DeepDiveSectionCard({
+    required this.number,
+    required this.section,
+  });
+
+  final String number;
+  final CaseStudyDeepDiveSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CaseStudySection(
+      number: number,
+      title: section.title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (section.badge != null) ...[
+            SkillChip(
+              label: section.badge!,
+              highlighted: true,
+              compact: true,
+            ),
+            const SizedBox(height: 14),
+          ],
+          if (section.body != null) ...[
+            Text(
+              section.body!,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: AppColors.textPrimary.withValues(alpha: 0.88),
+                  ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (section.diagramBlock != null) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundDeep,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.borderHighlight),
+              ),
+              child: Text(
+                section.diagramBlock!,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontSize: 12,
+                      height: 1.55,
+                      letterSpacing: 0.2,
+                      color: AppColors.secondary,
+                    ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (section.bullets.isNotEmpty)
+            _BulletList(
+              items: section.bullets,
+              accentColor: AppColors.secondary,
+            ),
+          if (section.tags.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: section.tags
+                  .map((tag) => SkillChip(label: tag))
+                  .toList(),
+            ),
+          ],
         ],
       ),
     );

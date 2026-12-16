@@ -173,7 +173,7 @@ class _TechTerminalBarState extends State<TechTerminalBar>
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'peerzada@mobile-arch:~',
+                  'mubasher@mobile-arch:~',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: monoStyle?.copyWith(
@@ -206,7 +206,7 @@ class _TechTerminalBarState extends State<TechTerminalBar>
                 ),
               ),
               Text(
-                'build --arch=mvvm --offline-first --targets=android,ios,web',
+                'build --arch=mvvm --offline-first --targets=android,ios',
                 style: monoStyle?.copyWith(
                   color: AppColors.textPrimary.withValues(alpha: 0.9),
                 ),

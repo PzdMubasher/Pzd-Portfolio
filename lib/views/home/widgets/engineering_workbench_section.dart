@@ -29,7 +29,8 @@ class _EngineeringWorkbenchSectionState
   ];
 
   // Interactive Security Pipeline Inspector state
-  bool _inspectPkcs11 = true;
+  // 0 = USB-C PKCS#11, 1 = Blockchain QR, 2 = VAPT & Vulnerability Hardening
+  int _securityMode = 0;
   int _activeStage = 0;
 
   void _toggleConnectivity() {
@@ -277,43 +278,68 @@ class _EngineeringWorkbenchSectionState
   }
 
   Widget _buildSecurityInspectorCard(BuildContext context) {
-    final stages = _inspectPkcs11
-        ? const [
-            (
-              '01 · USB-C Attach',
-              'Hardware token detected via Android/iOS native USB layer & permission handshake.'
-            ),
-            (
-              '02 · PKCS#11 Bridge',
-              'Flutter Platform Channels invoke C/native PKCS#11 slots without exposing private keys.'
-            ),
-            (
-              '03 · PIN & X.509',
-              'Hardware PIN validation unlocks Class-3 Digital Signature Certificate on-chip.'
-            ),
-            (
-              '04 · Signed Hash',
-              'Document digest is signed inside the hardware token and returned for legal verification.'
-            ),
-          ]
-        : const [
-            (
-              '01 · QR Capture',
-              'High-speed camera scan decodes signed government certificate payload or Verification ID.'
-            ),
-            (
-              '02 · RTGS Gateway',
-              'Hardened TLS REST call validates token claims against Government of Andhra Pradesh APIs.'
-            ),
-            (
-              '03 · Ledger Proof',
-              'Cryptographic hash matched against immutable blockchain record to eliminate forgery.'
-            ),
-            (
-              '04 · Verified View',
-              'Tamper-proof certificate rendered instantly with local audit history.'
-            ),
-          ];
+    final stages = switch (_securityMode) {
+      0 => const [
+          (
+            '01 · USB-C Attach',
+            'Hardware token detected via Android/iOS native USB layer & permission handshake.'
+          ),
+          (
+            '02 · PKCS#11 Bridge',
+            'Flutter Platform Channels invoke C/native PKCS#11 slots without exposing private keys.'
+          ),
+          (
+            '03 · PIN & X.509',
+            'Hardware PIN validation unlocks Class-3 Digital Signature Certificate on-chip.'
+          ),
+          (
+            '04 · Signed Hash',
+            'Document digest is signed inside the hardware token and returned for legal verification.'
+          ),
+        ],
+      1 => const [
+          (
+            '01 · QR Capture',
+            'High-speed camera scan decodes signed government certificate payload or Verification ID.'
+          ),
+          (
+            '02 · RTGS Gateway',
+            'Hardened TLS REST call validates token claims against Government of Andhra Pradesh APIs.'
+          ),
+          (
+            '03 · Ledger Proof',
+            'Cryptographic hash matched against immutable blockchain record to eliminate forgery.'
+          ),
+          (
+            '04 · Verified View',
+            'Tamper-proof certificate rendered instantly with local audit history.'
+          ),
+        ],
+      _ => const [
+          (
+            '01 · Root / Tamper',
+            'Runtime root/jailbreak, emulator, and Frida/debugger detection to block tampered environments.'
+          ),
+          (
+            '02 · SSL Pinning',
+            'Certificate pinning and hardened TLS interceptors preventing MITM proxy interception.'
+          ),
+          (
+            '03 · Secure Storage',
+            'Hardware-backed Keystore/Keychain encryption for tokens with zero sensitive plaintext logs.'
+          ),
+          (
+            '04 · VAPT Sign-off',
+            'Dart obfuscation (--obfuscate), R8/ProGuard hardening, and OWASP MASVS audit remediation.'
+          ),
+        ],
+    };
+
+    final (linkLabel, linkRoute) = switch (_securityMode) {
+      0 => ('DSC TOKEN ↗', '/projects/dsc-token'),
+      1 => ('DIGIVERIFY ↗', '/projects/ap-digiverify'),
+      _ => ('EXPERIENCE ↗', '/experience'),
+    };
 
     return Container(
       padding: const EdgeInsets.all(22),
@@ -332,7 +358,7 @@ class _EngineeringWorkbenchSectionState
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'INSPECTOR // CRYPTO & HARDWARE SECURITY',
+                  'INSPECTOR // CRYPTO & VULNERABILITY HARDENING',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -342,14 +368,10 @@ class _EngineeringWorkbenchSectionState
                 ),
               ),
               InkWell(
-                onTap: () => context.go(
-                  _inspectPkcs11
-                      ? '/projects/dsc-token'
-                      : '/projects/ap-digiverify',
-                ),
+                onTap: () => context.go(linkRoute),
                 borderRadius: BorderRadius.circular(6),
                 child: Text(
-                  _inspectPkcs11 ? 'DSC TOKEN ↗' : 'DIGIVERIFY ↗',
+                  linkLabel,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         fontSize: 10.5,
                         color: AppColors.secondary,
@@ -365,32 +387,52 @@ class _EngineeringWorkbenchSectionState
             runSpacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('USB-C PKCS#11 Signing'),
-                selected: _inspectPkcs11,
+                label: const Text('USB-C PKCS#11'),
+                selected: _securityMode == 0,
                 onSelected: (_) => setState(() {
-                  _inspectPkcs11 = true;
+                  _securityMode = 0;
                   _activeStage = 0;
                 }),
                 selectedColor: AppColors.primary,
                 backgroundColor: AppColors.surfaceElevated,
                 labelStyle: TextStyle(
-                  color: _inspectPkcs11 ? Colors.white : AppColors.textSecondary,
+                  color: _securityMode == 0
+                      ? Colors.white
+                      : AppColors.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               ChoiceChip(
-                label: const Text('Blockchain QR Verify'),
-                selected: !_inspectPkcs11,
+                label: const Text('Blockchain QR'),
+                selected: _securityMode == 1,
                 onSelected: (_) => setState(() {
-                  _inspectPkcs11 = false;
+                  _securityMode = 1;
                   _activeStage = 0;
                 }),
                 selectedColor: AppColors.primary,
                 backgroundColor: AppColors.surfaceElevated,
                 labelStyle: TextStyle(
-                  color:
-                      !_inspectPkcs11 ? Colors.white : AppColors.textSecondary,
+                  color: _securityMode == 1
+                      ? Colors.white
+                      : AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              ChoiceChip(
+                label: const Text('VAPT & Hardening'),
+                selected: _securityMode == 2,
+                onSelected: (_) => setState(() {
+                  _securityMode = 2;
+                  _activeStage = 0;
+                }),
+                selectedColor: AppColors.primary,
+                backgroundColor: AppColors.surfaceElevated,
+                labelStyle: TextStyle(
+                  color: _securityMode == 2
+                      ? Colors.white
+                      : AppColors.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),

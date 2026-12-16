@@ -136,7 +136,7 @@ class _CommandPaletteDialogState extends State<CommandPaletteDialog> {
       ),
       _CommandItem(
         title: 'Go to Contact',
-        subtitle: 'Direct channels & project inquiry form',
+        subtitle: 'Direct email, LinkedIn & CV download',
         category: 'NAVIGATION',
         icon: Icons.mail_outline,
         shortcut: '05',

@@ -8,203 +8,49 @@ import '../../shared/widgets/app_buttons.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../viewmodels/contact_viewmodel.dart';
 
-/// Contact page with direct links, one-click email copy, and validated inquiry form.
-class ContactView extends StatefulWidget {
+/// Contact page with direct channels, one-click email copy, LinkedIn, and CV download.
+class ContactView extends StatelessWidget {
   const ContactView({super.key});
-
-  @override
-  State<ContactView> createState() => _ContactViewState();
-}
-
-class _ContactViewState extends State<ContactView> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _subjectController = TextEditingController();
-  final _messageController = TextEditingController();
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _subjectController.dispose();
-    _messageController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _handleSubmit(ContactViewModel vm) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    await vm.markSubmitted();
-    if (!mounted) return;
-    await UrlHelper.sendEmail(
-      context,
-      email: vm.profile.email,
-      subject: vm.buildMailtoSubject(),
-      body: vm.buildMailtoBody(),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ContactViewModel>();
     final profile = vm.profile;
-    final isDesktop = Responsive.isDesktop(context);
     final isMobile = Responsive.isMobile(context);
 
-    final directChannels = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Have a challenging mobile application idea?',
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Let\'s build something meaningful.',
-          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                color: AppColors.primaryLight,
-              ),
-        ),
-        const SizedBox(height: 24),
-        _ContactInfoTile(
-          icon: Icons.mail_outline,
-          label: 'Email',
-          value: profile.email,
-          actionLabel: 'Copy',
-          onTap: () => UrlHelper.sendEmail(context, email: profile.email),
-          onSecondaryAction: () => UrlHelper.copyToClipboard(
-            context,
-            profile.email,
-            label: 'Email address',
-          ),
-        ),
-        const SizedBox(height: 14),
-        _ContactInfoTile(
-          icon: Icons.open_in_new,
-          label: 'LinkedIn',
-          value: 'linkedin.com/in/peerzada-mubasher',
-          actionLabel: 'Open',
-          onTap: () => UrlHelper.openUrl(context, profile.linkedInUrl),
-        ),
-        const SizedBox(height: 14),
-        _ContactInfoTile(
-          icon: Icons.description_outlined,
-          label: 'Curriculum Vitae',
-          value: 'Peerzada_Mubasher_CV.pdf (Google Drive)',
-          actionLabel: 'Download',
-          onTap: () => UrlHelper.openUrl(context, AppConstants.cvUrl),
-        ),
-        const SizedBox(height: 14),
-        _ContactInfoTile(
-          icon: Icons.location_on_outlined,
-          label: 'Location',
-          value: '${profile.location} · Open to Remote & Relocation',
-        ),
-      ],
-    );
-
-    final contactForm = Container(
-      padding: EdgeInsets.all(isMobile ? 20 : 28),
-      decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Send a Message',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Share your project scope, role details, or architecture challenge.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 22),
-            TextFormField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Your Name',
-                hintText: 'Jane Doe',
-              ),
-              validator: vm.validateName,
-              onChanged: vm.updateName,
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email Address',
-                hintText: 'jane@company.com',
-              ),
-              validator: vm.validateEmail,
-              onChanged: vm.updateEmail,
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _subjectController,
-              decoration: const InputDecoration(
-                labelText: 'Subject (Optional)',
-                hintText: 'Senior Flutter Role / Mobile App Project',
-              ),
-              onChanged: vm.updateSubject,
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _messageController,
-              maxLines: 5,
-              decoration: const InputDecoration(
-                labelText: 'Message',
-                hintText: 'Tell me about what you are building...',
-                alignLabelWithHint: true,
-              ),
-              validator: vm.validateMessage,
-              onChanged: vm.updateMessage,
-            ),
-            const SizedBox(height: 20),
-            if (vm.submittedSuccessfully)
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 16),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.emerald.withValues(alpha: 0.45),
-                  ),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.check_circle, color: AppColors.emerald, size: 18),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Your email client has been opened with your message ready to send.',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            PrimaryGradientButton(
-              label: vm.isSubmitting ? 'Preparing Email...' : 'Send Message',
-              trailingIcon: Icons.send_outlined,
-              expand: true,
-              onPressed: vm.isSubmitting ? null : () => _handleSubmit(vm),
-            ),
-          ],
+    final tiles = [
+      _ContactInfoTile(
+        icon: Icons.mail_outline,
+        label: 'Email',
+        value: profile.email,
+        actionLabel: 'Copy',
+        onTap: () => UrlHelper.sendEmail(context, email: profile.email),
+        onSecondaryAction: () => UrlHelper.copyToClipboard(
+          context,
+          profile.email,
+          label: 'Email address',
         ),
       ),
-    );
+      _ContactInfoTile(
+        icon: Icons.open_in_new,
+        label: 'LinkedIn',
+        value: 'linkedin.com/in/peerzada-mubasher',
+        actionLabel: 'Open',
+        onTap: () => UrlHelper.openUrl(context, profile.linkedInUrl),
+      ),
+      _ContactInfoTile(
+        icon: Icons.description_outlined,
+        label: 'Curriculum Vitae',
+        value: 'Peerzada_Mubasher_CV.pdf (Google Drive)',
+        actionLabel: 'Download',
+        onTap: () => UrlHelper.openUrl(context, AppConstants.cvUrl),
+      ),
+      _ContactInfoTile(
+        icon: Icons.location_on_outlined,
+        label: 'Location',
+        value: '${profile.location} · Open to Remote & Relocation',
+      ),
+    ];
 
     return SingleChildScrollView(
       child: MaxWidthContainer(
@@ -221,27 +67,82 @@ class _ContactViewState extends State<ContactView> {
               eyebrow: 'Get in Touch',
               title: 'Contact',
               subtitle:
-                  'Reach out directly via email, LinkedIn, or the inquiry form below.',
+                  'Reach out directly via email, connect on LinkedIn, or download my CV.',
             ),
-            const SizedBox(height: 36),
-            if (isDesktop)
-              Row(
+            const SizedBox(height: 32),
+            // Highlighted direct-contact banner
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(isMobile ? 22 : 34),
+              decoration: BoxDecoration(
+                gradient: AppColors.cardGradient,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.borderHighlight),
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 5, child: directChannels),
-                  const SizedBox(width: 36),
-                  Expanded(flex: 6, child: contactForm),
-                ],
-              )
-            else
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  directChannels,
-                  const SizedBox(height: 32),
-                  contactForm,
+                  Text(
+                    'Have a challenging mobile application idea?',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Let\'s build something meaningful.',
+                    style: (isMobile
+                            ? Theme.of(context).textTheme.headlineMedium
+                            : Theme.of(context).textTheme.headlineLarge)
+                        ?.copyWith(color: AppColors.primaryLight),
+                  ),
+                  const SizedBox(height: 22),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      PrimaryGradientButton(
+                        label: 'Email ${profile.email}',
+                        leadingIcon: Icons.mail_outline,
+                        onPressed: () => UrlHelper.sendEmail(
+                          context,
+                          email: profile.email,
+                          subject: 'Mobile Engineering Opportunity',
+                        ),
+                      ),
+                      SecondaryOutlinedButton(
+                        label: 'Download CV',
+                        leadingIcon: Icons.download_outlined,
+                        onPressed: () =>
+                            UrlHelper.openUrl(context, AppConstants.cvUrl),
+                      ),
+                      SecondaryOutlinedButton(
+                        label: 'LinkedIn',
+                        leadingIcon: Icons.open_in_new,
+                        onPressed: () =>
+                            UrlHelper.openUrl(context, profile.linkedInUrl),
+                      ),
+                    ],
+                  ),
                 ],
               ),
+            ),
+            const SizedBox(height: 24),
+            // Responsive 2-column grid of direct channels
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 740 ? 2 : 1;
+                const spacing = 16.0;
+                final tileWidth =
+                    (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: tiles
+                      .map((tile) => SizedBox(width: tileWidth, child: tile))
+                      .toList(),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -311,7 +212,8 @@ class _ContactInfoTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (actionLabel != null && (onSecondaryAction != null || onTap != null))
+            if (actionLabel != null &&
+                (onSecondaryAction != null || onTap != null))
               TextButton(
                 onPressed: onSecondaryAction ?? onTap,
                 child: Text(actionLabel!),
