@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/utils/url_helper.dart';
@@ -84,6 +85,14 @@ class _ContactViewState extends State<ContactView> {
           value: 'linkedin.com/in/peerzada-mubasher',
           actionLabel: 'Open',
           onTap: () => UrlHelper.openUrl(context, profile.linkedInUrl),
+        ),
+        const SizedBox(height: 14),
+        _ContactInfoTile(
+          icon: Icons.description_outlined,
+          label: 'Curriculum Vitae',
+          value: 'Peerzada_Mubasher_CV.pdf (Google Drive)',
+          actionLabel: 'Download',
+          onTap: () => UrlHelper.openUrl(context, AppConstants.cvUrl),
         ),
         const SizedBox(height: 14),
         _ContactInfoTile(

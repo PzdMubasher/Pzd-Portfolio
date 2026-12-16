@@ -72,6 +72,12 @@ class CtaBannerSection extends StatelessWidget {
                       ),
                     ),
                     SecondaryOutlinedButton(
+                      label: 'Download CV',
+                      leadingIcon: Icons.download_outlined,
+                      onPressed: () =>
+                          UrlHelper.openUrl(context, AppConstants.cvUrl),
+                    ),
+                    SecondaryOutlinedButton(
                       label: 'LinkedIn',
                       leadingIcon: Icons.open_in_new,
                       onPressed: () =>

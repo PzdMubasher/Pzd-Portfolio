@@ -25,4 +25,6 @@ class AppConstants {
   static const String fullName = 'Peerzada Mubasher';
   static const String email = 'pzdmubi@gmail.com';
   static const String linkedInUrl = 'https://linkedin.com/in/peerzada-mubasher';
+  static const String cvUrl =
+      'https://drive.google.com/file/d/1tAY0JQqPfkPFV0yOkzOL3sL2c3ta0lRB/view?usp=drive_link';
 }

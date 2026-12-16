@@ -8,6 +8,7 @@ import '../../shared/widgets/app_buttons.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import 'widgets/cta_banner_section.dart';
+import 'widgets/engineering_workbench_section.dart';
 import 'widgets/featured_projects_section.dart';
 import 'widgets/hero_section.dart';
 import 'widgets/technical_arsenal_section.dart';
@@ -29,6 +30,8 @@ class HomeView extends StatelessWidget {
           HeroSection(profile: vm.profile),
           SizedBox(height: Responsive.isMobile(context) ? 12 : 20),
           FeaturedProjectsSection(projects: vm.featuredProjects),
+          SizedBox(height: sectionGap),
+          const EngineeringWorkbenchSection(),
           SizedBox(height: sectionGap),
           TechnicalArsenalSection(categories: vm.skillCategories),
           SizedBox(height: sectionGap),

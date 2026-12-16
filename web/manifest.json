@@ -1,11 +1,11 @@
 {
-    "name": "pzd_portfolio",
-    "short_name": "pzd_portfolio",
+    "name": "Peerzada Mubasher — Mobile Software Engineer",
+    "short_name": "Peerzada Mubasher",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#090D1A",
+    "theme_color": "#7957FF",
+    "description": "Senior Flutter & Mobile Application Engineer portfolio — offline-first GIS, government tech, healthcare, and hardware security.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

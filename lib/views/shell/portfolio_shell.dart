@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/utils/url_helper.dart';
 import '../../shared/widgets/app_buttons.dart';
+import '../../shared/widgets/command_palette.dart';
 import '../../shared/widgets/tech_background.dart';
 
 class _NavItem {
@@ -68,154 +70,95 @@ class PortfolioShell extends StatelessWidget {
     return 0;
   }
 
-  void _showCvDialog(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.borderHighlight),
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.description_outlined,
-                  color: AppColors.primaryLight),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                'Curriculum Vitae',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
-        ),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Peerzada Mubasher — Software Engineer (Mobile)',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 8),
-            Text(
-              '4+ years building production Flutter, Android & iOS applications across government, GIS, healthcare, and hardware security domains (20K+ public downloads, 10K+ enterprise users).',
-              style: TextStyle(color: AppColors.textSecondary, height: 1.5),
-            ),
-            SizedBox(height: 12),
-            Text(
-              'Request the latest PDF copy directly via email or view the full profile on LinkedIn.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
-          ),
-          SecondaryOutlinedButton(
-            label: 'LinkedIn',
-            compact: true,
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              UrlHelper.openUrl(context, AppConstants.linkedInUrl);
-            },
-          ),
-          PrimaryGradientButton(
-            label: 'Request PDF',
-            leadingIcon: Icons.mail_outline,
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              UrlHelper.sendEmail(
-                context,
-                email: AppConstants.email,
-                subject: 'CV / Resume Request — Peerzada Mubasher',
-                body:
-                    'Hi Peerzada,\n\nCould you please share your latest CV PDF?\n',
-              );
-            },
-          ),
-        ],
-      ),
-    );
+  void _openCv(BuildContext context) {
+    UrlHelper.openUrl(context, AppConstants.cvUrl);
   }
 
   @override
   Widget build(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      drawer: isMobile ? _buildMobileDrawer(context) : null,
-      bottomNavigationBar: isMobile ? _buildMobileBottomNav(context) : null,
-      body: Stack(
-        children: [
-          // Engineering blueprint coordinate grid
-          const Positioned.fill(child: TechGridBackground()),
-          // Subtle ambient radial glows matching the design mockup
-          Positioned(
-            top: -140,
-            right: -120,
-            child: IgnorePointer(
-              child: Container(
-                width: 620,
-                height: 620,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.primary.withValues(alpha: 0.20),
-                      AppColors.primary.withValues(alpha: 0.04),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 260,
-            left: -180,
-            child: IgnorePointer(
-              child: Container(
-                width: 480,
-                height: 480,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.primaryDark.withValues(alpha: 0.14),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Main foreground column: Top Nav + Active Route Child
-          Column(
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
+            CommandPaletteDialog.show(context),
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
+            CommandPaletteDialog.show(context),
+      },
+      child: Focus(
+        autofocus: true,
+        child: SelectionArea(
+          child: Scaffold(
+            backgroundColor: AppColors.background,
+          drawer: isMobile ? _buildMobileDrawer(context) : null,
+          bottomNavigationBar: isMobile ? _buildMobileBottomNav(context) : null,
+          body: Stack(
             children: [
-              _TopNavBar(
-                isMobile: isMobile,
-                isRouteActive: _isRouteActive,
-                onDownloadCv: () => _showCvDialog(context),
+              // Engineering blueprint coordinate grid
+              const Positioned.fill(child: TechGridBackground()),
+              // Subtle ambient radial glows matching the design mockup
+              Positioned(
+                top: -140,
+                right: -120,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 620,
+                    height: 620,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          AppColors.primary.withValues(alpha: 0.20),
+                          AppColors.primary.withValues(alpha: 0.04),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              Expanded(child: child),
+              Positioned(
+                top: 260,
+                left: -180,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 480,
+                    height: 480,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          AppColors.primaryDark.withValues(alpha: 0.14),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // Main foreground column: Top Nav + Active Route Child + Desktop IDE Status Bar
+              Column(
+                children: [
+                  _TopNavBar(
+                    isMobile: isMobile,
+                    isRouteActive: _isRouteActive,
+                    onDownloadCv: () => _openCv(context),
+                    onOpenCommandPalette: () =>
+                        CommandPaletteDialog.show(context),
+                  ),
+                  Expanded(child: child),
+                  if (!isMobile)
+                    _IdeStatusBar(
+                      location: location,
+                      onOpenCommandPalette: () =>
+                          CommandPaletteDialog.show(context),
+                    ),
+                ],
+              ),
             ],
           ),
-        ],
+        ),
+        ),
       ),
     );
   }
@@ -271,7 +214,7 @@ class PortfolioShell extends StatelessWidget {
                 expand: true,
                 onPressed: () {
                   Navigator.of(context).pop();
-                  _showCvDialog(context);
+                  _openCv(context);
                 },
               ),
             ],
@@ -335,11 +278,13 @@ class _TopNavBar extends StatelessWidget {
     required this.isMobile,
     required this.isRouteActive,
     required this.onDownloadCv,
+    required this.onOpenCommandPalette,
   });
 
   final bool isMobile;
   final bool Function(String route) isRouteActive;
   final VoidCallback onDownloadCv;
+  final VoidCallback onOpenCommandPalette;
 
   @override
   Widget build(BuildContext context) {
@@ -377,7 +322,9 @@ class _TopNavBar extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
+              _CommandPaletteTrigger(onTap: onOpenCommandPalette),
+              const SizedBox(width: 10),
               SecondaryOutlinedButton(
                 label: 'Download CV',
                 leadingIcon: Icons.download_outlined,
@@ -386,6 +333,12 @@ class _TopNavBar extends StatelessWidget {
               ),
             ] else ...[
               const Spacer(),
+              IconButton(
+                tooltip: 'Quick Command Palette',
+                icon: const Icon(Icons.terminal,
+                    color: AppColors.secondary, size: 20),
+                onPressed: onOpenCommandPalette,
+              ),
               Builder(
                 builder: (scaffoldContext) => IconButton(
                   tooltip: 'Menu',
@@ -521,6 +474,103 @@ class _NavLinkState extends State<_NavLink> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CommandPaletteTrigger extends StatelessWidget {
+  const _CommandPaletteTrigger({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Open Quick Command Palette (Ctrl+K)',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(9),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceElevated.withValues(alpha: 0.75),
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.terminal,
+                  size: 14, color: AppColors.secondary),
+              const SizedBox(width: 6),
+              Text(
+                'Ctrl+K',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 0.3,
+                      color: AppColors.textSecondary,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _IdeStatusBar extends StatelessWidget {
+  const _IdeStatusBar({
+    required this.location,
+    required this.onOpenCommandPalette,
+  });
+
+  final String location;
+  final VoidCallback onOpenCommandPalette;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+          fontSize: 10.5,
+          letterSpacing: 0.3,
+          color: AppColors.textSecondary,
+        );
+
+    return Container(
+      height: 28,
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: AppColors.backgroundDeep,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: MaxWidthContainer(
+        child: Row(
+          children: [
+            const Icon(Icons.account_tree_outlined,
+                size: 13, color: AppColors.primaryLight),
+            const SizedBox(width: 6),
+            Text('main*',
+                style: style?.copyWith(
+                    color: AppColors.primaryLight,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(width: 14),
+            Text('route: $location', style: style),
+            const SizedBox(width: 14),
+            Text('arch: MVVM · Provider · GoRouter',
+                style: style?.copyWith(color: AppColors.textMuted)),
+            const Spacer(),
+            const PulsingStatusDot(color: AppColors.emerald, size: 6),
+            const SizedBox(width: 6),
+            Text('Available · Hyderabad, IN',
+                style: style?.copyWith(color: AppColors.emerald)),
+            const SizedBox(width: 14),
+            InkWell(
+              onTap: onOpenCommandPalette,
+              child: Text('⌘K Palette',
+                  style: style?.copyWith(color: AppColors.secondary)),
+            ),
+          ],
         ),
       ),
     );
